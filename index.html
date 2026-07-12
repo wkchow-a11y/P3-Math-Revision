@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3 Math Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F6FC;
+    --ink:#1F2A44;
+    --muted:#7C8AA5;
+    --card:#FFFFFF;
+    --line:#E3E9F5;
+    --good:#2FA85B;
+    --bad:#E14C4C;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Nunito', sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2', sans-serif;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  /* ---------- App shell ---------- */
+  #app{
+    display:flex;
+    min-height:100vh;
+  }
+  .rail{
+    width:230px;
+    flex-shrink:0;
+    background:linear-gradient(180deg,#1F2A44,#182238);
+    color:#fff;
+    padding:22px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .rail-title{
+    font-size:22px;
+    font-weight:800;
+    line-height:1.15;
+    padding:0 6px 10px 6px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .rail-title small{
+    display:block;
+    font-family:'Nunito',sans-serif;
+    font-weight:600;
+    font-size:12px;
+    color:#9FB0D6;
+    margin-top:4px;
+    letter-spacing:.03em;
+  }
+  .rail-tab{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 10px;
+    border-radius:14px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:background .15s ease;
+  }
+  .rail-tab:hover{background:rgba(255,255,255,.07);}
+  .rail-tab.active{background:rgba(255,255,255,.13); border-color:rgba(255,255,255,.18);}
+  .rail-dot{
+    width:11px;height:11px;border-radius:50%;flex-shrink:0;
+    box-shadow:0 0 0 3px rgba(255,255,255,.08);
+  }
+  .rail-tab-name{font-size:13.5px;font-weight:700;flex:1;}
+  .rail-ring{width:26px;height:26px;flex-shrink:0;}
+  .rail-home{
+    margin-top:auto;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.12);
+    font-size:12px;
+    color:#9FB0D6;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .rail-home:hover{color:#fff;}
+
+  main{
+    flex:1;
+    padding:34px 40px;
+    max-width:1080px;
+  }
+
+  /* ---------- Dashboard ---------- */
+  .cover{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:26px;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .cover h1{font-size:32px;margin:0;}
+  .cover p{margin:6px 0 0 0;color:var(--muted);font-weight:600;}
+  .stamp-total{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px 20px;
+    text-align:center;
+    box-shadow:0 8px 20px -12px rgba(31,42,68,.25);
+  }
+  .stamp-total .num{font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:700;}
+  .stamp-total .lbl{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(230px,1fr));
+    gap:16px;
+  }
+  .tcard{
+    background:var(--card);
+    border-radius:20px;
+    padding:18px;
+    cursor:pointer;
+    border:1px solid var(--line);
+    position:relative;
+    overflow:hidden;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .tcard:hover{transform:translateY(-3px); box-shadow:0 14px 26px -16px rgba(31,42,68,.35);}
+  .tcard::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:6px;
+    background:var(--tcolor);
+  }
+  .tcard .icon{font-size:28px;}
+  .tcard h3{font-size:16px;margin:10px 0 2px 0;}
+  .tcard .sub{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:12px;}
+  .tcard-bottom{display:flex;align-items:center;justify-content:space-between;}
+  .stampbadge{
+    width:44px;height:44px;
+    border-radius:50%;
+    border:3px dashed var(--tcolor);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;font-size:11px;
+    transform:rotate(-6deg);
+    color:var(--tcolor);
+    flex-shrink:0;
+  }
+  .stampbadge.full{
+    background:var(--tcolor);
+    color:#fff;
+    border-style:solid;
+  }
+  .tcard .miniprog{font-size:11px;color:var(--muted);font-weight:700;}
+
+  /* ---------- Topic view ---------- */
+  .topic-head{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .back-btn{
+    border:1px solid var(--line);
+    background:var(--card);
+    border-radius:12px;
+    padding:8px 12px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .back-btn:hover{color:var(--ink);}
+  .topic-head h2{margin:0;font-size:26px;}
+  .modebar{
+    display:flex;
+    gap:8px;
+    margin-bottom:22px;
+  }
+  .modebtn{
+    padding:10px 18px;
+    border-radius:12px;
+    border:2px solid var(--line);
+    background:var(--card);
+    font-weight:800;
+    font-family:'Baloo 2',sans-serif;
+    font-size:14px;
+    cursor:pointer;
+    color:var(--muted);
+  }
+  .modebtn.active{
+    border-color:var(--tcolor);
+    color:var(--tcolor);
+    background:color-mix(in srgb, var(--tcolor) 10%, white);
+  }
+
+  /* ---------- Flashcards ---------- */
+  .flash-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+  }
+  .flash-dots{display:flex;gap:6px;}
+  .fdot{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  .fdot.seen{background:var(--tcolor);}
+  .flip-scene{
+    width:100%;
+    max-width:520px;
+    height:290px;
+    perspective:1400px;
+  }
+  .flip-card{
+    width:100%;height:100%;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .5s cubic-bezier(.4,.2,.2,1);
+    cursor:pointer;
+  }
+  .flip-card.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;
+    border-radius:22px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:34px;
+    box-shadow:0 16px 32px -18px rgba(31,42,68,.4);
+    border:2px solid var(--line);
+  }
+  .face.front{
+    background:var(--card);
+  }
+  .face.back{
+    background:var(--tcolor);
+    color:#fff;
+    transform:rotateY(180deg);
+    border-color:var(--tcolor);
+  }
+  .face .tag{
+    position:absolute; top:16px; left:20px;
+    font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--muted);
+  }
+  .face.back .tag{color:rgba(255,255,255,.75);}
+  .face p{font-size:19px;font-weight:700;line-height:1.4;margin:0;}
+  .hint{font-size:12px;color:var(--muted);font-weight:700;}
+  .flash-nav{display:flex;gap:14px;align-items:center;}
+  .navbtn{
+    width:42px;height:42px;border-radius:50%;
+    border:2px solid var(--line);
+    background:var(--card);
+    font-size:18px;font-weight:800;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .navbtn:disabled{opacity:.35;cursor:default;}
+
+  /* ---------- Quiz ---------- */
+  .quiz-wrap{max-width:560px;margin:0 auto;}
+  .qbar{
+    height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:22px;
+  }
+  .qbar-fill{height:100%;background:var(--tcolor);transition:width .3s ease;}
+  .qcard{
+    background:var(--card);
+    border:2px solid var(--line);
+    border-radius:22px;
+    padding:28px;
+  }
+  .qcard .qnum{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;margin-bottom:8px;}
+  .qcard h3{font-size:20px;margin:0 0 20px 0;line-height:1.4;}
+  .opt{
+    display:block;width:100%;text-align:left;
+    padding:14px 16px;margin-bottom:10px;
+    border-radius:14px;border:2px solid var(--line);
+    background:#FBFCFE;
+    font-family:'Nunito',sans-serif;
+    font-weight:700;font-size:15px;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .opt:hover{border-color:var(--tcolor);}
+  .opt.correct{background:rgba(47,168,91,.12); border-color:var(--good); color:var(--good);}
+  .opt.wrong{background:rgba(225,76,76,.12); border-color:var(--bad); color:var(--bad);}
+  .opt:disabled{cursor:default;}
+  .qfoot{display:flex;justify-content:flex-end;margin-top:6px;}
+  .primary-btn{
+    background:var(--ink);color:#fff;border:none;
+    padding:11px 22px;border-radius:12px;
+    font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;
+    cursor:pointer;
+  }
+  .primary-btn:disabled{opacity:.4;cursor:default;}
+
+  .result{
+    text-align:center;
+    padding:30px 10px;
+  }
+  .stamp-big{
+    width:120px;height:120px;
+    border-radius:50%;
+    border:5px dashed var(--tcolor);
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    margin:0 auto 18px auto;
+    transform:rotate(-8deg);
+    color:var(--tcolor);
+    font-family:'JetBrains Mono',monospace;
+  }
+  .stamp-big.full{background:var(--tcolor);color:#fff;border-style:solid;}
+  .stamp-big .score{font-size:26px;font-weight:700;}
+  .stamp-big .of{font-size:11px;}
+  .result h3{margin:0 0 6px 0;font-size:22px;}
+  .result p{color:var(--muted);font-weight:600;margin:0 0 20px 0;}
+
+  @media (max-width:760px){
+    #app{flex-direction:column;}
+    .rail{
+      width:100%;
+      flex-direction:row;
+      overflow-x:auto;
+      align-items:center;
+      padding:12px;
+    }
+    .rail-title{display:none;}
+    .rail-home{display:none;}
+    .rail-tab{flex-shrink:0;}
+    main{padding:22px 18px;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const TOPICS = [
+  { id:'numbers', name:'Numbers to 10,000', icon:'🔢', color:'#3B82C4',
+    flashcards:[
+      {q:"What is the value of the digit 7 in 7,325?", a:"7,000 — it's in the thousands place."},
+      {q:"How do you write 'six thousand and forty' in numerals?", a:"6,040"},
+      {q:"Order from smallest to largest: 4,521, 4,251, 4,512", a:"4,251 → 4,512 → 4,521"},
+      {q:"What number comes right after 3,999?", a:"4,000 (all the digits roll over!)"},
+      {q:"Round 6,482 to the nearest hundred.", a:"6,500 — look at the tens digit (8), it rounds up."}
+    ],
+    quiz:[
+      {q:"What is the value of the 5 in 5,908?", options:["5","50","500","5,000"], correct:3},
+      {q:"Which number is the largest?", options:["8,245","8,425","8,254","8,452"], correct:3},
+      {q:"Round 3,251 to the nearest 10.", options:["3,250","3,260","3,300","3,200"], correct:0},
+      {q:"What is 2,000 + 300 + 40 + 5 written in numerals?", options:["2,345","2,354","2,435","3,245"], correct:0},
+      {q:"Which of these is an odd number?", options:["4,568","7,231","9,000","3,652"], correct:1}
+    ]
+  },
+  { id:'addsub', name:'Addition & Subtraction', icon:'➕', color:'#E8763D',
+    flashcards:[
+      {q:"How do you add 356 + 478 with regrouping?", a:"Ones: 6+8=14 (write 4, carry 1). Tens: 5+7+1=13 (write 3, carry 1). Hundreds: 3+4+1=8. Answer: 834"},
+      {q:"What do you do when the top digit is smaller when subtracting?", a:"Borrow (regroup) 10 from the next place value before subtracting."},
+      {q:"How do you check 900 − 350 = 550?", a:"Add the answer back to the number you subtracted: 550 + 350 = 900 ✓"},
+      {q:"Quick mental trick for 298 + 156?", a:"Round 298 up to 300: 300+156=456, then subtract the 2 you added: 454"},
+      {q:"Estimate 612 − 289 by rounding to the nearest hundred.", a:"600 − 300 = 300 (a quick estimate)"}
+    ],
+    quiz:[
+      {q:"456 + 387 = ?", options:["833","843","753","933"], correct:1},
+      {q:"900 − 468 = ?", options:["432","442","532","332"], correct:0},
+      {q:"Estimate 793 + 215 to the nearest hundred.", options:["900","1,000","1,100","800"], correct:1},
+      {q:"3,254 + 1,678 = ?", options:["4,822","4,932","4,832","5,932"], correct:1},
+      {q:"5,000 − 2,347 = ?", options:["2,653","2,753","3,653","2,663"], correct:0}
+    ]
+  },
+  { id:'multdiv', name:'Multiplication & Division', icon:'✖️', color:'#8B5FBF',
+    flashcards:[
+      {q:"What is 7 × 8?", a:"56"},
+      {q:"How do you multiply 34 × 6 using expanded form?", a:"34 = 30+4. 30×6=180, 4×6=24. 180+24=204"},
+      {q:"How are multiplication and division related? (fact family for 6×7=42)", a:"42÷7=6 and 42÷6=7 — they're inverse operations."},
+      {q:"How do you divide with a remainder, e.g. 29 ÷ 4?", a:"4×7=28, so 29÷4 = 7 remainder 1"},
+      {q:"Quick way to multiply by 10 or 100?", a:"Add one zero for ×10, two zeros for ×100. e.g. 45×10=450"}
+    ],
+    quiz:[
+      {q:"9 × 6 = ?", options:["45","54","56","63"], correct:1},
+      {q:"72 ÷ 8 = ?", options:["7","8","9","6"], correct:2},
+      {q:"6 × 70 = ?", options:["420","320","480","360"], correct:0},
+      {q:"38 ÷ 5 = ?", options:["7 r 2","7 r 3","8 r 0","6 r 3"], correct:1},
+      {q:"12 × 4 = ?", options:["36","44","48","52"], correct:2}
+    ]
+  },
+  { id:'money', name:'Money', icon:'💰', color:'#4C9A5B',
+    flashcards:[
+      {q:"How many cents make one dollar?", a:"100 cents = $1"},
+      {q:"How do you add $3.45 + $2.80?", a:"Add like decimals: $3.45 + $2.80 = $6.25"},
+      {q:"How do you find change from $10 after spending $6.35?", a:"$10.00 − $6.35 = $3.65"},
+      {q:"Write 5 dollars and 8 cents in decimal notation.", a:"$5.08 (not $5.8!)"},
+      {q:"Which is more: $4.50 or $4.05?", a:"$4.50 is more — 50 cents beats 5 cents."}
+    ],
+    quiz:[
+      {q:"$2.75 + $3.60 = ?", options:["$6.35","$5.35","$6.25","$5.25"], correct:0},
+      {q:"Change from $20 after buying an item at $13.45?", options:["$6.65","$7.55","$6.55","$5.55"], correct:2},
+      {q:"Which is greater?", options:["$7.05","$7.50","They are equal","Cannot tell"], correct:1},
+      {q:"3 dollars 20 cents in decimal notation is:", options:["$3.02","$3.20","$32.0","$3.2000"], correct:1},
+      {q:"$15.00 − $8.75 = ?", options:["$6.25","$7.25","$6.75","$5.25"], correct:0}
+    ]
+  },
+  { id:'fractions', name:'Fractions', icon:'🍕', color:'#D6538C',
+    flashcards:[
+      {q:"What does the denominator tell you?", a:"The total number of equal parts something is divided into."},
+      {q:"What does the numerator tell you?", a:"How many of those equal parts are being counted or shaded."},
+      {q:"How do you add fractions with the same denominator, e.g. 1/5 + 2/5?", a:"Add the numerators, keep the denominator: 1/5+2/5 = 3/5"},
+      {q:"Name an equivalent fraction of 1/2.", a:"2/4, 3/6, 4/8 ... multiply the top and bottom by the same number."},
+      {q:"How do you compare 3/8 and 5/8?", a:"Same denominator, so just compare numerators: 5/8 > 3/8"}
+    ],
+    quiz:[
+      {q:"2/7 + 3/7 = ?", options:["5/7","5/14","6/7","1/7"], correct:0},
+      {q:"Which fraction is equivalent to 2/3?", options:["3/4","2/6","4/6","4/9"], correct:2},
+      {q:"7/9 − 4/9 = ?", options:["3/9","3/0","11/9","4/9"], correct:0},
+      {q:"Which is bigger?", options:["5/6","2/6","They are equal","Cannot tell"], correct:0},
+      {q:"A shape is cut into 8 equal parts, 3 are shaded. What fraction is shaded?", options:["3/5","8/3","3/8","5/8"], correct:2}
+    ]
+  },
+  { id:'measures', name:'Length, Mass & Volume', icon:'📏', color:'#2FA8A0',
+    flashcards:[
+      {q:"Name 3 units used to measure length.", a:"millimetres (mm), centimetres (cm), metres (m), kilometres (km)"},
+      {q:"How many cm in 1 m?", a:"100 cm = 1 m"},
+      {q:"How many g in 1 kg?", a:"1,000 g = 1 kg"},
+      {q:"How many ml in 1 l?", a:"1,000 ml = 1 l"},
+      {q:"Convert 2 m 35 cm into cm.", a:"2 m = 200 cm, plus 35 cm = 235 cm"}
+    ],
+    quiz:[
+      {q:"3 kg = ? g", options:["30","300","3,000","30,000"], correct:2},
+      {q:"450 cm = ?", options:["4 m 5 cm","4 m 50 cm","45 m","0.45 m 0 cm"], correct:1},
+      {q:"2 l 500 ml + 1 l 250 ml = ?", options:["3 l 250 ml","3 l 750 ml","4 l 750 ml","3 l 500 ml"], correct:1},
+      {q:"Which is the longest?", options:["1 km","500 m","999 m","900 m"], correct:0},
+      {q:"5,000 ml = ? l", options:["5","50","500","0.5"], correct:0}
+    ]
+  },
+  { id:'time', name:'Time', icon:'⏰', color:'#DDA22A',
+    flashcards:[
+      {q:"How many minutes in an hour?", a:"60 minutes"},
+      {q:"How do you read 24-hour time 1430?", a:"2:30 pm"},
+      {q:"How do you find the duration from 9:15am to 11:00am?", a:"9:15→10:15 is 1 hr, 10:15→11:00 is 45 min. Total: 1 h 45 min"},
+      {q:"Convert 2 hours 15 minutes into minutes.", a:"2×60 + 15 = 135 minutes"},
+      {q:"What is 6:50pm in 24-hour format?", a:"1850"}
+    ],
+    quiz:[
+      {q:"How many minutes in 3 hours?", options:["120","150","180","200"], correct:2},
+      {q:"0915 in 12-hour time is:", options:["9:15am","9:15pm","9:50am","09:15pm"], correct:0},
+      {q:"Duration from 8:40am to 10:10am?", options:["1 h 20 min","1 h 30 min","2 h 10 min","1 h 40 min"], correct:1},
+      {q:"100 minutes = ?", options:["1 h 10 min","1 h 30 min","1 h 40 min","2 h"], correct:2},
+      {q:"7:05pm in 24-hour format is:", options:["0705","1705","1905","1795"], correct:2}
+    ]
+  },
+  { id:'area', name:'Area & Perimeter', icon:'📐', color:'#5B6FCE',
+    flashcards:[
+      {q:"How do you find the perimeter of a rectangle?", a:"Add all 4 sides, or use 2 × (length + breadth)"},
+      {q:"How do you find the area of a rectangle?", a:"Area = length × breadth"},
+      {q:"What unit is area measured in?", a:"Square units, e.g. cm² or m²"},
+      {q:"A square has side 5 cm. What's its perimeter?", a:"4 × 5 = 20 cm"},
+      {q:"A rectangle is 8 cm by 3 cm. What's its area?", a:"8 × 3 = 24 cm²"}
+    ],
+    quiz:[
+      {q:"Perimeter of a rectangle 6 cm × 4 cm = ?", options:["20 cm","24 cm","10 cm","18 cm"], correct:0},
+      {q:"Area of a square with side 7 cm = ?", options:["14 cm²","28 cm²","49 cm²","21 cm²"], correct:2},
+      {q:"A rectangle has area 30 cm² and length 6 cm. What is the breadth?", options:["4 cm","5 cm","6 cm","24 cm"], correct:1},
+      {q:"Perimeter of a square with side 9 cm = ?", options:["18 cm","36 cm","81 cm","27 cm"], correct:1},
+      {q:"Area of a rectangle 10 cm × 5 cm = ?", options:["15 cm²","50 cm²","30 cm²","500 cm²"], correct:1}
+    ]
+  },
+  { id:'graphs', name:'Picture & Bar Graphs', icon:'📊', color:'#C2492D',
+    flashcards:[
+      {q:"What does the key on a picture graph show?", a:"What one symbol/picture represents, e.g. 🍎 = 2 apples"},
+      {q:"How do you read the value of a bar in a bar graph?", a:"Look at where the top of the bar lines up with the scale on the axis."},
+      {q:"If 1 ⭐ = 5 books, and there are 3 stars, how many books?", a:"3 × 5 = 15 books"},
+      {q:"What's the difference between a picture graph and a bar graph?", a:"A picture graph uses symbols/icons; a bar graph uses bars of different heights or lengths."},
+      {q:"How do you find the total shown by a bar graph with several bars?", a:"Add up the values represented by each bar."}
+    ],
+    quiz:[
+      {q:"Key: 1 🍊 = 4 fruits. 5 oranges are shown. How many fruits is that?", options:["9","20","45","24"], correct:1},
+      {q:"A bar graph shows Mon=20, Tue=15, Wed=25. Which day is highest?", options:["Mon","Tue","Wed","They're equal"], correct:2},
+      {q:"Bars show 10, 20 and 30. What is the total?", options:["50","60","40","70"], correct:1},
+      {q:"One bar is 40 and another is 25. What is the difference?", options:["10","15","65","20"], correct:1},
+      {q:"Key: 1 symbol = 10 units. 2.5 symbols are shown. What value is that?", options:["12.5","20","25","250"], correct:2}
+    ]
+  }
+];
+
+const STORAGE_KEY = 'p3-math-progress';
+let progress = {};
+let view = { screen:'dashboard', topicId:null, mode:'flash' };
+let flashIndex = 0;
+let flashFlipped = false;
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function emptyTopicProgress(){
+  return { cardsSeen:[], bestScore:0, lastScore:null, attempts:0, lastStudied:null };
+}
+
+async function loadProgress(){
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    progress = res && res.value ? JSON.parse(res.value) : {};
+  }catch(e){
+    progress = {};
+  }
+  TOPICS.forEach(t=>{ if(!progress[t.id]) progress[t.id] = emptyTopicProgress(); });
+  render();
+}
+
+async function saveProgress(){
+  try{
+    await window.storage.set(STORAGE_KEY, JSON.stringify(progress), false);
+  }catch(e){
+    console.error('Save failed', e);
+  }
+}
+
+function masteryPct(topicId){
+  const p = progress[topicId];
+  if(!p) return 0;
+  return Math.round((p.bestScore/5)*100);
+}
+
+function ring(pct, color, size){
+  const r = (size-6)/2;
+  const c = 2*Math.PI*r;
+  const off = c - (pct/100)*c;
+  return `<svg class="rail-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="4"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}" stroke-linecap="round"
+      transform="rotate(-90 ${size/2} ${size/2})"/>
+  </svg>`;
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderRail(){
+  const tabs = TOPICS.map(t=>{
+    const active = view.topicId===t.id ? 'active' : '';
+    return `<div class="rail-tab ${active}" onclick="openTopic('${t.id}')">
+      <span class="rail-dot" style="background:${t.color}"></span>
+      <span class="rail-tab-name">${t.name}</span>
+      ${ring(masteryPct(t.id), t.color, 26)}
+    </div>`;
+  }).join('');
+  return `<div class="rail">
+    <div class="rail-title">Math Passport<small>P3 Revision Toolkit</small></div>
+    <div style="display:flex;flex-direction:column;gap:4px;">${tabs}</div>
+    <div class="rail-home" onclick="goDashboard()">🏠 &nbsp;Passport cover</div>
+  </div>`;
+}
+
+function renderDashboard(){
+  const stamped = TOPICS.filter(t=>progress[t.id].bestScore>=4).length;
+  const cards = TOPICS.map(t=>{
+    const p = progress[t.id];
+    const pct = masteryPct(t.id);
+    const full = p.bestScore>=4 ? 'full' : '';
+    const seenCount = p.cardsSeen.length;
+    return `<div class="tcard" style="--tcolor:${t.color}" onclick="openTopic('${t.id}')">
+      <div class="icon">${t.icon}</div>
+      <h3>${t.name}</h3>
+      <div class="sub">${seenCount}/${t.flashcards.length} cards reviewed</div>
+      <div class="tcard-bottom">
+        <div class="miniprog">${p.attempts>0 ? 'Best quiz: '+p.bestScore+'/5' : 'Not quizzed yet'}</div>
+        <div class="stampbadge ${full}">${pct}%</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<main>
+    <div class="cover">
+      <div>
+        <h1>📘 Math Passport</h1>
+        <p>Review every P3 Math topic — flip cards, quiz yourself, collect stamps.</p>
+      </div>
+      <div class="stamp-total">
+        <div class="num mono">${stamped}/${TOPICS.length}</div>
+        <div class="lbl">Topics stamped</div>
+      </div>
+    </div>
+    <div class="grid">${cards}</div>
+    <p style="margin-top:28px;font-size:12px;color:var(--muted);">
+      A topic gets "stamped" once you score 4/5 or better on its quiz.
+      <a href="#" onclick="resetProgress();return false;" style="color:var(--muted);">Reset all progress</a>
+    </p>
+  </main>`;
+}
+
+function renderFlash(topic){
+  const p = progress[topic.id];
+  const card = topic.flashcards[flashIndex];
+  const dots = topic.flashcards.map((_,i)=>`<span class="fdot ${p.cardsSeen.includes(i)?'seen':''}"></span>`).join('');
+  return `
+    <div class="flash-wrap">
+      <div class="flash-dots">${dots}</div>
+      <div class="flip-scene">
+        <div class="flip-card ${flashFlipped?'flipped':''}" onclick="flipCard()">
+          <div class="face front" style="--tcolor:${topic.color}">
+            <div class="tag">Tap to flip</div>
+            <p>${escapeHtml(card.q)}</p>
+          </div>
+          <div class="face back" style="--tcolor:${topic.color}">
+            <div class="tag">Answer</div>
+            <p>${escapeHtml(card.a)}</p>
+          </div>
+        </div>
+      </div>
+      <div class="flash-nav">
+        <button class="navbtn" onclick="prevCard()" ${flashIndex===0?'disabled':''}>‹</button>
+        <span class="hint mono">${flashIndex+1} / ${topic.flashcards.length}</span>
+        <button class="navbtn" onclick="nextCard()" ${flashIndex===topic.flashcards.length-1?'disabled':''}>›</button>
+      </div>
+    </div>`;
+}
+
+function renderQuizQuestion(topic){
+  const total = topic.quiz.length;
+  const q = topic.quiz[quizIndex];
+  const opts = q.options.map((opt,i)=>{
+    let cls='opt';
+    if(quizAnswered){
+      if(i===q.correct) cls+=' correct';
+      else if(i===window._selectedOpt) cls+=' wrong';
+    }
+    return `<button class="${cls}" ${quizAnswered?'disabled':''} onclick="answerQuiz(${i})">${escapeHtml(opt)}</button>`;
+  }).join('');
+  return `
+    <div class="quiz-wrap">
+      <div class="qbar"><div class="qbar-fill" style="width:${(quizIndex/total)*100}%;background:${topic.color}"></div></div>
+      <div class="qcard" style="--tcolor:${topic.color}">
+        <div class="qnum mono">Question ${quizIndex+1} of ${total}</div>
+        <h3>${escapeHtml(q.q)}</h3>
+        ${opts}
+        <div class="qfoot">
+          <button class="primary-btn" ${quizAnswered?'':'disabled'} onclick="nextQuizQuestion()">
+            ${quizIndex===total-1 ? 'See results' : 'Next question'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderQuizResult(topic){
+  const total = topic.quiz.length;
+  const full = quizScore>=4 ? 'full' : '';
+  return `
+    <div class="quiz-wrap">
+      <div class="result">
+        <div class="stamp-big ${full}" style="--tcolor:${topic.color}">
+          <div class="score">${quizScore}/${total}</div>
+          <div class="of">SCORE</div>
+        </div>
+        <h3>${quizScore>=4 ? 'Topic stamped! 🎉' : 'Nice try!'}</h3>
+        <p>${quizScore>=4 ? 'Great mastery of '+topic.name+'.' : 'Review the flash cards and try the quiz again.'}</p>
+        <button class="primary-btn" onclick="startQuiz('${topic.id}')" style="margin-right:10px;">Try again</button>
+        <button class="primary-btn" style="background:var(--muted);" onclick="switchMode('flash')">Back to cards</button>
+      </div>
+    </div>`;
+}
+
+function renderTopic(){
+  const topic = TOPICS.find(t=>t.id===view.topicId);
+  const body = view.mode==='flash'
+    ? renderFlash(topic)
+    : (view.quizDone ? renderQuizResult(topic) : renderQuizQuestion(topic));
+  return `<main>
+    <div class="topic-head">
+      <button class="back-btn" onclick="goDashboard()">← All topics</button>
+      <h2>${topic.icon} ${topic.name}</h2>
+    </div>
+    <div class="modebar">
+      <button class="modebtn ${view.mode==='flash'?'active':''}" style="--tcolor:${topic.color}" onclick="switchMode('flash')">🗂️ Flash cards</button>
+      <button class="modebtn ${view.mode==='quiz'?'active':''}" style="--tcolor:${topic.color}" onclick="startQuiz('${topic.id}')">📝 Mini quiz</button>
+    </div>
+    ${body}
+  </main>`;
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const main = view.screen==='dashboard' ? renderDashboard() : renderTopic();
+  app.innerHTML = renderRail() + main;
+}
+
+function goDashboard(){
+  view.screen='dashboard';
+  render();
+}
+
+function openTopic(topicId){
+  view.screen='topic';
+  view.topicId=topicId;
+  view.mode='flash';
+  flashIndex=0;
+  flashFlipped=false;
+  markCardSeen(topicId, 0);
+  render();
+}
+
+function switchMode(mode){
+  view.mode=mode;
+  if(mode==='flash'){ flashIndex=0; flashFlipped=false; markCardSeen(view.topicId,0); }
+  render();
+}
+
+function flipCard(){
+  flashFlipped = !flashFlipped;
+  render();
+}
+
+function markCardSeen(topicId, idx){
+  const p = progress[topicId];
+  if(!p.cardsSeen.includes(idx)) p.cardsSeen.push(idx);
+  p.lastStudied = new Date().toISOString();
+  saveProgress();
+}
+
+function nextCard(){
+  const topic = TOPICS.find(t=>t.id===view.topicId);
+  if(flashIndex < topic.flashcards.length-1){
+    flashIndex++;
+    flashFlipped=false;
+    markCardSeen(view.topicId, flashIndex);
+    render();
+  }
+}
+function prevCard(){
+  if(flashIndex>0){
+    flashIndex--;
+    flashFlipped=false;
+    render();
+  }
+}
+
+function startQuiz(topicId){
+  view.mode='quiz';
+  view.topicId=topicId;
+  view.quizDone=false;
+  quizIndex=0;
+  quizScore=0;
+  quizAnswered=false;
+  window._selectedOpt=null;
+  render();
+}
+
+function answerQuiz(i){
+  if(quizAnswered) return;
+  const topic = TOPICS.find(t=>t.id===view.topicId);
+  const q = topic.quiz[quizIndex];
+  window._selectedOpt = i;
+  quizAnswered = true;
+  if(i===q.correct) quizScore++;
+  render();
+}
+
+function nextQuizQuestion(){
+  const topic = TOPICS.find(t=>t.id===view.topicId);
+  if(quizIndex < topic.quiz.length-1){
+    quizIndex++;
+    quizAnswered=false;
+    window._selectedOpt=null;
+    render();
+  } else {
+    view.quizDone = true;
+    const p = progress[topic.id];
+    p.attempts++;
+    p.lastScore = quizScore;
+    p.bestScore = Math.max(p.bestScore, quizScore);
+    p.lastStudied = new Date().toISOString();
+    saveProgress();
+    render();
+  }
+}
+
+async function resetProgress(){
+  if(!confirm('Reset all saved progress? This cannot be undone.')) return;
+  progress = {};
+  TOPICS.forEach(t=>{ progress[t.id] = emptyTopicProgress(); });
+  await saveProgress();
+  render();
+}
+
+loadProgress();
+</script>
+</body>
+</html>
